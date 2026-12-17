@@ -6,7 +6,8 @@
 //!
 //! # Platform support
 //!
-//! On **macOS**, **FreeBSD**, **OpenBSD**, and **NetBSD**,
+//! On **macOS** (and the other Apple platforms: iOS, tvOS, watchOS,
+//! visionOS), **FreeBSD**, **OpenBSD**, and **NetBSD**,
 //! most of these functions are already part of the system C library, so no
 //! additional library is needed.
 //!
@@ -29,9 +30,10 @@
 //!   `#[cfg(target_os = "linux")]`.
 //! * `recallocarray`/`freezero` originated in OpenBSD; libbsd ships them
 //!   on Linux, but FreeBSD/NetBSD/macOS don't have them.
-//! * macOS lacks `closefrom`, `explicit_bzero`, `reallocarray`,
+//! * Apple platforms lack `closefrom`, `explicit_bzero`, `reallocarray`,
 //!   `setproctitle`, `gid_from_group`/`uid_from_user`, and (on Mach-O)
-//!   `nlist(3)`.
+//!   `nlist(3)`.  These are gated on `target_vendor = "apple"`, so iOS,
+//!   tvOS, watchOS, and visionOS are treated exactly like macOS.
 //! * NetBSD lacks `explicit_bzero`, `reallocf`, `readpassphrase`,
 //!   `expand_number`, the FreeBSD-style `pidfile_*` family, and most
 //!   FreeBSD extensions.  Of those, `readpassphrase` is supplied from
@@ -273,7 +275,7 @@ mod tests {
             reallocf,
             unsafe extern "C" fn(*mut c_void, size_t) -> *mut c_void
         );
-        #[cfg(not(target_os = "macos"))]
+        #[cfg(not(target_vendor = "apple"))]
         link!(
             reallocarray,
             unsafe extern "C" fn(*mut c_void, size_t, size_t) -> *mut c_void
@@ -323,7 +325,7 @@ mod tests {
             unsafe extern "C" fn(*const c_void, mode_t) -> mode_t
         );
         link!(setmode, unsafe extern "C" fn(*const c_char) -> *mut c_void);
-        #[cfg(not(target_os = "macos"))]
+        #[cfg(not(target_vendor = "apple"))]
         link!(closefrom, unsafe extern "C" fn(c_int));
         link!(
             getpeereid,
@@ -345,7 +347,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(not(target_vendor = "apple"))]
     fn link_setproctitle() {
         // Variadic: verify linkage by calling with an empty format string.
         unsafe { setproctitle(c"".as_ptr()) }
@@ -529,7 +531,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(any(target_os = "macos", target_os = "netbsd", target_os = "freebsd"))]
+    #[cfg(any(target_vendor = "apple", target_os = "netbsd", target_os = "freebsd"))]
     fn link_vis_strnvis_netbsd_order() {
         link!(
             strnvis,
@@ -603,7 +605,7 @@ mod tests {
 
     // <bsd/nlist.h> — OpenBSD removed nlist(3) from libc.
     #[test]
-    #[cfg(not(any(target_os = "macos", target_os = "openbsd")))]
+    #[cfg(not(any(target_vendor = "apple", target_os = "openbsd")))]
     fn link_nlist() {
         link!(
             nlist,
@@ -686,8 +688,8 @@ mod tests {
     // <bsd/grp.h>
     #[test]
     fn link_grp() {
-        // gid_from_group is missing on macOS.
-        #[cfg(not(target_os = "macos"))]
+        // gid_from_group is missing on Apple platforms.
+        #[cfg(not(target_vendor = "apple"))]
         link!(
             gid_from_group,
             unsafe extern "C" fn(*const c_char, *mut gid_t) -> c_int
@@ -701,8 +703,8 @@ mod tests {
     // <bsd/pwd.h>
     #[test]
     fn link_pwd() {
-        // uid_from_user is missing on macOS.
-        #[cfg(not(target_os = "macos"))]
+        // uid_from_user is missing on Apple platforms.
+        #[cfg(not(target_vendor = "apple"))]
         link!(
             uid_from_user,
             unsafe extern "C" fn(*const c_char, *mut uid_t) -> c_int

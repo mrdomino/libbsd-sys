@@ -66,9 +66,10 @@ unsafe extern "C" {
     // reallocf is missing on NetBSD and OpenBSD.
     #[cfg(not(any(target_os = "netbsd", target_os = "openbsd")))]
     pub fn reallocf(ptr: *mut c_void, size: size_t) -> *mut c_void;
-    // reallocarray was added to macOS at an unknown SDK revision after the
-    // 11.0 deployment target Rust uses by default; treat it as absent.
-    #[cfg(not(target_os = "macos"))]
+    // reallocarray was added to Apple's libc at an unknown SDK revision
+    // after the 11.0 deployment target Rust uses by default for macOS;
+    // treat it as absent on every Apple platform.
+    #[cfg(not(target_vendor = "apple"))]
     pub fn reallocarray(ptr: *mut c_void, nmemb: size_t, size: size_t) -> *mut c_void;
     // recallocarray and freezero originate in OpenBSD; libbsd ships them
     // on Linux, but FreeBSD, NetBSD, and macOS don't have them.
@@ -105,14 +106,14 @@ unsafe extern "C" {
     pub fn getmode(set: *const c_void, mode: mode_t) -> mode_t;
     pub fn setmode(mode_str: *const c_char) -> *mut c_void;
 
-    // closefrom is absent on macOS (added only in macOS 13; gate it out
-    // unconditionally rather than wire deployment-target detection).
-    #[cfg(not(target_os = "macos"))]
+    // closefrom is absent on Apple platforms (added only in macOS 13; gate
+    // it out unconditionally rather than wire deployment-target detection).
+    #[cfg(not(target_vendor = "apple"))]
     pub fn closefrom(lowfd: c_int);
 
     #[cfg(target_os = "linux")]
     pub fn setproctitle_init(argc: c_int, argv: *mut *mut c_char, envp: *mut *mut c_char);
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(not(target_vendor = "apple"))]
     pub fn setproctitle(fmt: *const c_char, ...);
 
     pub fn getpeereid(s: c_int, euid: *mut uid_t, egid: *mut gid_t) -> c_int;
@@ -263,7 +264,7 @@ unsafe extern "C" {
     pub fn strnvis(dst: *mut c_char, src: *const c_char, dlen: size_t, flag: c_int) -> c_int;
     pub fn strnunvis(dst: *mut c_char, src: *const c_char, dlen: size_t) -> ssize_t;
 }
-#[cfg(any(target_os = "macos", target_os = "netbsd", target_os = "freebsd"))]
+#[cfg(any(target_vendor = "apple", target_os = "netbsd", target_os = "freebsd"))]
 unsafe extern "C" {
     pub fn strnvis(dst: *mut c_char, dlen: size_t, src: *const c_char, flag: c_int) -> c_int;
     pub fn strnunvis(dst: *mut c_char, dlen: size_t, src: *const c_char) -> c_int;
@@ -432,9 +433,9 @@ unsafe extern "C" {
 // <bsd/nlist.h>
 // ---------------------------------------------------------------------------
 
-// On macOS, struct nlist has a different layout (Mach-O format).
+// On Apple platforms, struct nlist has a different layout (Mach-O format).
 // OpenBSD removed nlist(3) from libc entirely.
-#[cfg(not(any(target_os = "macos", target_os = "openbsd")))]
+#[cfg(not(any(target_vendor = "apple", target_os = "openbsd")))]
 #[repr(C)]
 pub struct nlist {
     pub n_name: *mut c_char,
@@ -465,7 +466,7 @@ pub const N_EXT: u8 = 0x01;
 pub const N_TYPE: u8 = 0x1e;
 pub const N_STAB: u8 = 0xe0;
 
-#[cfg(not(any(target_os = "macos", target_os = "openbsd")))]
+#[cfg(not(any(target_vendor = "apple", target_os = "openbsd")))]
 unsafe extern "C" {
     pub fn nlist(filename: *const c_char, list: *mut nlist) -> c_int;
 }
@@ -551,8 +552,8 @@ unsafe extern "C" {
 // ---------------------------------------------------------------------------
 
 unsafe extern "C" {
-    // gid_from_group is missing on macOS.
-    #[cfg(not(target_os = "macos"))]
+    // gid_from_group is missing on Apple platforms.
+    #[cfg(not(target_vendor = "apple"))]
     pub fn gid_from_group(name: *const c_char, gid: *mut gid_t) -> c_int;
     pub fn group_from_gid(gid: gid_t, nosuchgroup: c_int) -> *const c_char;
 }
@@ -562,8 +563,8 @@ unsafe extern "C" {
 // ---------------------------------------------------------------------------
 
 unsafe extern "C" {
-    // uid_from_user is missing on macOS.
-    #[cfg(not(target_os = "macos"))]
+    // uid_from_user is missing on Apple platforms.
+    #[cfg(not(target_vendor = "apple"))]
     pub fn uid_from_user(name: *const c_char, uid: *mut uid_t) -> c_int;
     pub fn user_from_uid(uid: uid_t, nosuchuser: c_int) -> *const c_char;
 }
