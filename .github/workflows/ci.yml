@@ -135,6 +135,11 @@ jobs:
       - run: rustup toolchain install nightly --profile minimal --component clippy --component rustfmt --no-self-update && rustup default nightly
       - run: cargo fmt -- --check
       - run: cargo clippy -- -D warnings
+      # On non-Unix targets the crate is empty.  wasm32-unknown-unknown
+      # and bare metal have no C library, so `libc` lacks the types the
+      # bindings use; check that the crate still compiles there.
+      - run: rustup target add wasm32-unknown-unknown wasm32-wasip1 thumbv7em-none-eabihf x86_64-pc-windows-msvc
+      - run: cargo check --target wasm32-unknown-unknown --target wasm32-wasip1 --target thumbv7em-none-eabihf --target x86_64-pc-windows-msvc
 
 permissions:
   contents: read

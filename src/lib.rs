@@ -17,7 +17,12 @@
 //! apt install libbsd-dev
 //! ```
 //!
-//! On **Windows** and other unsupported platforms, this crate is empty.
+//! On targets that are not Unix (Windows, WASI, `wasm32-unknown-unknown`,
+//! and bare-metal `no_std` targets), this crate is empty and links
+//! nothing.  Unix targets not named above (Android, illumos, DragonFly,
+//! GNU/Hurd, …) are treated like Linux: the build script looks for
+//! libbsd, and only the declarations that are not gated to a specific
+//! OS are available.
 //!
 //! # Conditional compilation
 //!
@@ -108,12 +113,17 @@
 #![no_std]
 #![allow(non_camel_case_types)]
 
-#[cfg(not(target_os = "windows"))]
+// Gate on `unix` rather than on a list of non-Unix OSes: non-Unix
+// targets either have no C library at all (`wasm32-unknown-unknown`,
+// bare metal), in which case `libc` lacks the types the bindings use and
+// the crate would not compile, or have one without these functions
+// (Windows, WASI).
+#[cfg(unix)]
 mod imp;
-#[cfg(not(target_os = "windows"))]
+#[cfg(unix)]
 pub use imp::*;
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 mod tests {
     use super::*;
 

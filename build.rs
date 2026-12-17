@@ -25,6 +25,13 @@ fn main() {
         .unwrap()
         .into_string()
         .unwrap();
+    // Non-Unix targets (Windows, WASI, wasm32-unknown-unknown, bare
+    // metal) get an empty crate — see the `#[cfg(unix)]` in lib.rs — so
+    // there is nothing to link.  Cargo sets CARGO_CFG_UNIX, to an empty
+    // value, exactly when `cfg(unix)` holds.
+    if tracked_var_os("CARGO_CFG_UNIX").is_none() {
+        return;
+    }
     let target_vendor = tracked_var_os("CARGO_CFG_TARGET_VENDOR")
         .map(|s| s.into_string().unwrap())
         .unwrap_or_default();
@@ -44,8 +51,6 @@ fn main() {
             println!("cargo:rustc-link-lib=util");
             return;
         }
-        // Windows and other unsupported platforms: nothing to link.
-        "windows" => return,
         // Everything else (Linux, etc.) needs the libbsd library.
         _ => {}
     }
