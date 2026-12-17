@@ -3,6 +3,26 @@ use core::ffi::{c_char, c_int, c_long, c_uchar, c_uint, c_void};
 // Re-export libc types used in signatures.
 pub use libc::{FILE, gid_t, mode_t, off_t, pid_t, size_t, ssize_t, uid_t};
 
+// Why re-export the whole crate: libc is expected to move from 0.2 to
+// 1.0 at some point.  Cargo treats 0.2 and 1.0 as unrelated crates and
+// will build both into one dependency graph without complaint, and rustc
+// treats their `FILE`s as unrelated types.  Nothing in today's toolchain
+// reconciles the two; Cargo's public-dependency support (RFC 3516,
+// nightly-only as of this writing) would at most warn about the mismatch.
+// So once a dependent and this crate disagree on libc's major version,
+// every call that passes a `FILE` between them stops compiling.  With
+// this re-export, dependents can always reach the libc we were built
+// against.
+/// The [`libc`](https://docs.rs/libc) crate these bindings are declared
+/// against.
+///
+/// [`FILE`] is libc's own type, so a `*mut FILE` from `libbsd_sys::libc`
+/// (for example from [`libc::fopen`]) is guaranteed to fit [`fgetln`],
+/// [`fpurge`], and the other `FILE`-taking functions here, even if the
+/// rest of your dependency graph uses a different major version of
+/// `libc`.  See [Types from `libc`](crate#types-from-libc).
+pub use libc;
+
 // ---------------------------------------------------------------------------
 // <bsd/string.h>
 // ---------------------------------------------------------------------------

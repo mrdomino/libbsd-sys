@@ -78,6 +78,37 @@
 //!   include plain `<string.h>` rather than `<bsd/string.h>`.  Linux
 //!   only.
 //!
+//! # Types from `libc`
+//!
+//! The C types in these signatures (`size_t`, `mode_t`, `FILE`, …) are
+//! re-exported from the [`libc`](https://docs.rs/libc) crate.  All but
+//! `FILE` are plain integer aliases, which are the same whatever version
+//! of `libc` defines them.  `FILE` is a real type, and each
+//! semver-incompatible release of `libc` defines its own.
+//!
+//! That matters because `libc` is expected to move from 0.2 to 1.0.  If
+//! your crate uses one and this crate the other, Cargo builds both
+//! without complaint, and a `*mut libc::FILE` from your `libc` will not
+//! type-check against [`fgetln`], [`funopen`], [`fpurge`], [`fparseln`],
+//! or [`fgetwln`].  Neither Cargo nor rustc reconciles the two types.
+//! To stay compatible whichever versions are in play, open streams
+//! through the re-exported crate, [`libbsd_sys::libc`](libc):
+//!
+//! ```no_run
+//! # #[cfg(unix)] {
+//! use libbsd_sys::{fgetln, libc};
+//!
+//! unsafe {
+//!     let fp = libc::fopen(c"/etc/hosts".as_ptr(), c"r".as_ptr());
+//!     if !fp.is_null() {
+//!         let mut len = 0;
+//!         let _line = fgetln(fp, &mut len);
+//!         libc::fclose(fp);
+//!     }
+//! }
+//! # }
+//! ```
+//!
 //! # Environment variables
 //!
 //! The build script recognizes the following environment variables:
@@ -186,6 +217,20 @@ mod tests {
             let val = strtonum(s.as_ptr().cast(), 0, 100, &mut errstr);
             assert_eq!(val, 42);
             assert!(errstr.is_null());
+        }
+    }
+
+    // `FILE` comes from the re-exported `libc`, so streams opened through
+    // `crate::libc` must type-check against the `FILE`-taking bindings.
+    #[test]
+    fn smoke_fgetln_with_reexported_libc() {
+        unsafe {
+            let fp = crate::libc::fopen(c"/dev/null".as_ptr(), c"r".as_ptr());
+            assert!(!fp.is_null());
+            let mut len: size_t = 0;
+            assert!(fgetln(fp, &mut len).is_null());
+            assert_eq!(fpurge(fp), 0);
+            crate::libc::fclose(fp);
         }
     }
 
