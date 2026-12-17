@@ -25,8 +25,10 @@
 //! actually exports the symbol.  In broad strokes:
 //!
 //! * Functions that exist only in libbsd (`bsd_getopt`, `setproctitle_init`,
-//!   `arc4random_stir`, `dehumanize_number`, `time*_to_*`) are
-//!   `#[cfg(target_os = "linux")]`.
+//!   `time*_to_*`) are `#[cfg(target_os = "linux")]`.
+//! * `arc4random_stir`, `arc4random_addrandom`, and `dehumanize_number`
+//!   are declared on Linux and NetBSD, whose libc still exports them.
+//!   FreeBSD and OpenBSD do not.
 //! * `recallocarray`/`freezero` originated in OpenBSD; libbsd ships them
 //!   on Linux, but FreeBSD/NetBSD/macOS don't have them.
 //! * macOS lacks `closefrom`, `explicit_bzero`, `reallocarray`,
@@ -301,8 +303,8 @@ mod tests {
     }
 
     #[test]
-    #[cfg(target_os = "linux")]
-    fn link_stdlib_linux() {
+    #[cfg(any(target_os = "linux", target_os = "netbsd"))]
+    fn link_stdlib_linux_netbsd() {
         link!(arc4random_stir, unsafe extern "C" fn());
         link!(
             arc4random_addrandom,
