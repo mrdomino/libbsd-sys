@@ -93,6 +93,37 @@ unsafe extern "C" {
 }
 
 // ---------------------------------------------------------------------------
+// <bsd/inttypes.h>
+// ---------------------------------------------------------------------------
+
+// strtoi/strtou are NetBSD's checked integer parsers: like strtoimax and
+// strtoumax, but clamped to [lo, hi] and reporting failure through
+// `rstatus` (0, ECANCELED, EINVAL, ENOTSUP, or ERANGE) instead of errno.
+// NetBSD's libc has them, and libbsd has exported them since 0.9.
+// FreeBSD, OpenBSD, and Apple platforms do not.
+//
+// intmax_t/uintmax_t are 64 bits on every target either library supports.
+#[cfg(any(target_os = "linux", target_os = "netbsd"))]
+unsafe extern "C" {
+    pub fn strtoi(
+        nptr: *const c_char,
+        endptr: *mut *mut c_char,
+        base: c_int,
+        lo: i64,
+        hi: i64,
+        rstatus: *mut c_int,
+    ) -> i64;
+    pub fn strtou(
+        nptr: *const c_char,
+        endptr: *mut *mut c_char,
+        base: c_int,
+        lo: u64,
+        hi: u64,
+        rstatus: *mut c_int,
+    ) -> u64;
+}
+
+// ---------------------------------------------------------------------------
 // <bsd/unistd.h>
 // ---------------------------------------------------------------------------
 

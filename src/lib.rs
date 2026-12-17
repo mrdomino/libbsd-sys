@@ -176,6 +176,35 @@ mod tests {
     }
 
     #[test]
+    #[cfg(any(target_os = "linux", target_os = "netbsd"))]
+    fn smoke_strtoi_strtou() {
+        let mut rstatus: core::ffi::c_int = -1;
+        unsafe {
+            let val = strtoi(
+                c"42".as_ptr(),
+                core::ptr::null_mut(),
+                10,
+                0,
+                100,
+                &mut rstatus,
+            );
+            assert_eq!(val, 42);
+            assert_eq!(rstatus, 0);
+            // Out of range: clamped to `hi`, and reported as ERANGE.
+            let val = strtou(
+                c"420".as_ptr(),
+                core::ptr::null_mut(),
+                10,
+                0,
+                100,
+                &mut rstatus,
+            );
+            assert_eq!(val, 100);
+            assert_eq!(rstatus, libc::ERANGE);
+        }
+    }
+
+    #[test]
     fn smoke_getprogname() {
         unsafe {
             let name = getprogname();
@@ -285,6 +314,34 @@ mod tests {
         link!(
             getbsize,
             unsafe extern "C" fn(*mut c_int, *mut c_long) -> *mut c_char
+        );
+    }
+
+    // <bsd/inttypes.h>
+    #[test]
+    #[cfg(any(target_os = "linux", target_os = "netbsd"))]
+    fn link_inttypes() {
+        link!(
+            strtoi,
+            unsafe extern "C" fn(
+                *const c_char,
+                *mut *mut c_char,
+                c_int,
+                i64,
+                i64,
+                *mut c_int,
+            ) -> i64
+        );
+        link!(
+            strtou,
+            unsafe extern "C" fn(
+                *const c_char,
+                *mut *mut c_char,
+                c_int,
+                u64,
+                u64,
+                *mut c_int,
+            ) -> u64
         );
     }
 
