@@ -3,18 +3,27 @@
 
 version: 2
 updates:
-  # The two prefixes are what release-plz.toml sorts on: chore(deps)
-  # becomes the changelog's Dependencies section, chore(ci) is dropped
-  # from the changelog entirely.  Action bumps do not ship in the
-  # published crate, which excludes .github.
+  # The prefixes are what release-plz.toml sorts on: chore(lock) and
+  # chore(ci) are dropped from the changelog entirely, while chore(deps)
+  # (left for hand-written commits that raise a floor in Cargo.toml)
+  # becomes the changelog's Dependencies section.  Action bumps do not
+  # ship in the published crate, which excludes .github.
+  #
+  # Cargo bumps are lockfile-only.  The requirements in Cargo.toml are
+  # deliberately the oldest versions that work (guarded by the
+  # minimal-versions CI job), so Dependabot must never raise them; and
+  # a library's Cargo.lock does not affect what dependents resolve, so a
+  # lockfile bump changes nothing for users and has no place in the
+  # changelog.
   - package-ecosystem: "cargo"
     directory: "/"
     schedule:
       interval: "weekly"
     cooldown:
       default-days: 7
+    versioning-strategy: lockfile-only
     commit-message:
-      prefix: "chore(deps)"
+      prefix: "chore(lock)"
 
   - package-ecosystem: "github-actions"
     directory: "/"

@@ -53,14 +53,17 @@ body = """
 # rendered in; they are stripped from the heading itself.
 #
 # CI-only churn is dropped rather than grouped: it does not ship in the
-# published crate, which excludes `.github/**`.  This assumes Dependabot
-# is configured with `commit-message.prefix` of `chore(deps)` for cargo
-# and `chore(ci)` for github-actions, so the two ecosystems land on
-# opposite sides of that line.
+# published crate, which excludes `.github/**`.  Lockfile bumps are
+# dropped too: Cargo.lock is packaged, but cargo ignores a dependency's
+# lockfile, so it changes nothing for users.  This assumes Dependabot is
+# configured with `commit-message.prefix` of `chore(lock)` for cargo
+# (lockfile-only) and `chore(ci)` for github-actions.  `chore(deps)` is
+# kept for commits that change a requirement in Cargo.toml.
 commit_parsers = [
   { message = "^Merge (branch|pull request)", skip = true },
   { message = "^chore\\(release\\)", skip = true },
   { message = "^chore\\(ci\\)", skip = true },
+  { message = "^chore\\(lock\\)", skip = true },
   { message = "^ci", skip = true },
   { message = "^feat", group = "<!-- 0 -->added" },
   { message = "^changed", group = "<!-- 1 -->changed" },
