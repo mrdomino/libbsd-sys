@@ -523,7 +523,12 @@ unsafe extern "C" {
 }
 
 // ---------------------------------------------------------------------------
-// <bsd/err.h>  (subset; TODO: add the rest)
+// <bsd/err.h>
+//
+// libbsd's <err.h> adds warnc, vwarnc, errc, and verrc to the warn/err
+// family that glibc and musl already provide.  vwarnc and verrc take a
+// `va_list`, which stable Rust cannot pass, so only the variadic forms
+// are bound.
 // ---------------------------------------------------------------------------
 
 unsafe extern "C" {
