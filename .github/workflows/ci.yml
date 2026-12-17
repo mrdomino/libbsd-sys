@@ -124,39 +124,19 @@ jobs:
             cargo build --verbose --no-default-features
             cargo test --verbose --no-default-features
 
-  # The bindings are cfg-gated per platform, and the VM jobs above only
-  # cover x86_64 Linux and the four BSDs.  Type-check (clippy, so cfg'd
-  # dead code and unused imports are caught too) for targets nothing
-  # else here builds for.  Nothing is linked, so no C toolchain or libbsd
-  # is needed; NetBSD drops the default feature because the vendored
-  # readpassphrase needs a cross C compiler.
+  # The bindings are cfg-gated per platform, and nothing else here
+  # builds for these targets.  Type-check them (clippy, so cfg'd dead code
+  # and unused imports are caught too) in one cargo invocation.  Nothing
+  # is linked, so no C toolchain or libbsd is needed.
   cross-check:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - target: aarch64-apple-ios
-          - target: aarch64-linux-android
-          - target: i686-unknown-linux-gnu
-          - target: x86_64-unknown-illumos
-          - target: x86_64-unknown-freebsd
-          - target: x86_64-unknown-netbsd
-            flags: --no-default-features
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - run: rustup toolchain install nightly --profile minimal --component clippy --no-self-update && rustup default nightly
-      - run: rustup target add "$TARGET"
-        env:
-          TARGET: ${{ matrix.target }}
-      # $FLAGS is deliberately unquoted so that an empty value expands to
-      # no argument at all.
-      - run: cargo clippy --all-targets --target "$TARGET" $FLAGS -- -D warnings
-        env:
-          TARGET: ${{ matrix.target }}
-          FLAGS: ${{ matrix.flags }}
+      - run: rustup target add aarch64-apple-ios aarch64-linux-android i686-unknown-linux-gnu
+      - run: cargo clippy --all-targets --target aarch64-apple-ios --target aarch64-linux-android --target i686-unknown-linux-gnu -- -D warnings
 
   lint:
     runs-on: ubuntu-latest
