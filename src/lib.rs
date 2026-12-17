@@ -73,11 +73,17 @@
 //!
 //! The C types in these signatures (`size_t`, `mode_t`, `FILE`, …) are
 //! re-exported from the [`libc`](https://docs.rs/libc) crate.  All but
-//! `FILE` are plain integer aliases, but `FILE` is a distinct type in each
-//! semver-incompatible release of `libc`, so a `*mut libc::FILE` from a
-//! different `libc` than this crate's will not type-check against
-//! [`fgetln`] and friends.  To be sure of a match, open streams through
-//! the re-exported crate, [`libbsd_sys::libc`](libc):
+//! `FILE` are plain integer aliases, which are the same whatever version
+//! of `libc` defines them.  `FILE` is a real type, and each
+//! semver-incompatible release of `libc` defines its own.
+//!
+//! That matters because `libc` is expected to move from 0.2 to 1.0.  If
+//! your crate uses one and this crate the other, Cargo builds both
+//! without complaint, and a `*mut libc::FILE` from your `libc` will not
+//! type-check against [`fgetln`], [`funopen`], [`fpurge`], [`fparseln`],
+//! or [`fgetwln`].  Neither Cargo nor rustc reconciles the two types.
+//! To stay compatible whichever versions are in play, open streams
+//! through the re-exported crate, [`libbsd_sys::libc`](libc):
 //!
 //! ```no_run
 //! # #[cfg(unix)] {
