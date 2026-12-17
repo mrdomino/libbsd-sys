@@ -27,12 +27,16 @@ unsafe extern "C" {
     pub fn arc4random() -> u32;
     pub fn arc4random_buf(buf: *mut c_void, n: size_t);
     pub fn arc4random_uniform(upper_bound: u32) -> u32;
-    #[cfg(target_os = "linux")]
+    // arc4random_stir/arc4random_addrandom are no-ops kept for
+    // compatibility in modern implementations.  FreeBSD and OpenBSD
+    // removed them; NetBSD's libc and libbsd still export them.
+    #[cfg(any(target_os = "linux", target_os = "netbsd"))]
     pub fn arc4random_stir();
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "netbsd"))]
     pub fn arc4random_addrandom(dat: *mut c_uchar, datlen: c_int);
 
-    #[cfg(target_os = "linux")]
+    // dehumanize_number comes from NetBSD, whose libc still has it.
+    #[cfg(any(target_os = "linux", target_os = "netbsd"))]
     pub fn dehumanize_number(str_: *const c_char, size: *mut i64) -> c_int;
 
     pub fn getprogname() -> *const c_char;
