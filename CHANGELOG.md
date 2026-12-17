@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.3](https://github.com/mrdomino/libbsd-sys/compare/v0.3.2...v0.3.3) - 2026-12-17
+
+### Added
+
+- re-export the libc crate ([#81](https://github.com/mrdomino/libbsd-sys/pull/81))
+- bind strtoi and strtou on Linux and NetBSD
+
+### Fixed
+
+- gate Apple exclusions on target_vendor, not target_os
+- build an empty crate on every non-Unix target
+- declare arc4random_stir, arc4random_addrandom, dehumanize_number on NetBSD
+
+### Dependencies
+
+- *(deps)* bump libc from 0.2.189 to 0.2.190
+
+### Other
+
+- fix two stale comments
+- Update README.md
+- correct minor version in readme
+
 ## [0.3.2](https://github.com/mrdomino/libbsd-sys/compare/v0.3.1...v0.3.2) - 2026-08-11
 
 ### Fixed
