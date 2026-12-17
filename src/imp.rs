@@ -3,6 +3,15 @@ use core::ffi::{c_char, c_int, c_long, c_uchar, c_uint, c_void};
 // Re-export libc types used in signatures.
 pub use libc::{FILE, gid_t, mode_t, off_t, pid_t, size_t, ssize_t, uid_t};
 
+/// The [`libc`](https://docs.rs/libc) crate these bindings are declared
+/// against.
+///
+/// [`FILE`] is libc's own type, so a `*mut FILE` from `libbsd_sys::libc`
+/// (for example from [`libc::fopen`]) is guaranteed to fit [`fgetln`],
+/// [`fpurge`], and the other `FILE`-taking functions here, whichever
+/// version of `libc` the rest of your dependency graph uses.
+pub use libc;
+
 // ---------------------------------------------------------------------------
 // <bsd/string.h>
 // ---------------------------------------------------------------------------
